@@ -1,0 +1,94 @@
+local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/SaveManager.lua"))()
+local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/InterfaceManager.lua"))()
+
+local Window = Fluent:CreateWindow({
+    Title = "Class Spinner",
+    SubTitle = "by YourName",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(580, 460),
+    Acrylic = true,
+    Theme = "Dark",
+    MinimizeKey = Enum.KeyCode.LeftControl
+})
+
+local Tabs = {
+    Main = Window:AddTab({ Title = "Main", Icon = "home" }),
+    Settings = Window:AddTab({ Title = "Settings", Icon = "settings" })
+}
+
+Tabs.Main:AddButton({
+    Title = "สุ่มคลาส",
+    Description = "คลิกเพื่อสุ่มคลาสใหม่",
+    Callback = function()
+        local success, result = pcall(function()
+            return game:GetService("ReplicatedStorage").Modules.Net["RF/SpinClass"]:InvokeServer()
+        end)
+        
+        if success then
+            Fluent:Notify({
+                Title = "สำเร็จ!",
+                Content = "สุ่มคลาสเรียบร้อยแล้ว",
+                Duration = 3
+            })
+        else
+            Fluent:Notify({
+                Title = "ผิดพลาด!",
+                Content = "ไม่สามารถสุ่มคลาสได้",
+                Duration = 3
+            })
+        end
+    end
+})
+
+local AutoSpin = false
+Tabs.Main:AddToggle("AutoSpin", {
+    Title = "สุ่มอัตโนมัติ",
+    Default = false,
+    Callback = function(Value)
+        AutoSpin = Value
+        
+        if AutoSpin then
+            Fluent:Notify({
+                Title = "เปิดใช้งาน",
+                Content = "เริ่มสุ่มคลาสอัตโนมัติ",
+                Duration = 2
+            })
+        else
+            Fluent:Notify({
+                Title = "ปิดใช้งาน",
+                Content = "หยุดสุ่มคลาสอัตโนมัติ",
+                Duration = 2
+            })
+        end
+    end
+})
+
+local SpinDelay = 1
+Tabs.Main:AddSlider("SpinDelay", {
+    Title = "เวลาหน่วง (วินาที)",
+    Description = "ระยะเวลาระหว่างการสุ่มแต่ละครั้ง",
+    Default = 1,
+    Min = 0.5,
+    Max = 10,
+    Rounding = 1,
+    Callback = function(Value)
+        SpinDelay = Value
+    end
+})
+
+task.spawn(function()
+    while task.wait(SpinDelay) do
+        if AutoSpin then
+            pcall(function()
+                game:GetService("ReplicatedStorage").Modules.Net["RF/SpinClass"]:InvokeServer()
+            end)
+        end
+    end
+end)
+
+SaveManager:SetLibrary(Fluent)
+InterfaceManager:SetLibrary(Fluent)
+SaveManager:BuildConfigSection(Tabs.Settings)
+InterfaceManager:BuildInterfaceSection(Tabs.Settings)
+SaveManager:LoadAutoloadConfig()
